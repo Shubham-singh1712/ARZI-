@@ -1,36 +1,53 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# ARZI — Speak your problem. Get your letter.
 
-## Getting Started
+ARZI is a multilingual AI voice agent that converts everyday spoken Hindi and Hinglish problems into formal English complaint letters and applications, built to run strictly on **free-tier APIs**.
 
-First, run the development server:
+## Features
+
+- **Hindi & Hinglish Voice Input**: Request-based audio capture via `MediaRecorder` + Sarvam AI Speech-to-Text (`saaras:v4`, `codemix` mode).
+- **Natural Hindi/Hinglish Voice Output**: Polite Indian assistant responses synthesized via Sarvam AI Text-to-Speech (`bulbul:v4-flash`), with interruptible playback.
+- **Structured Conversational Agent**: Powered by **Groq Free Tier** (`groq-sdk`, `openai/gpt-oss-120b`) with Zod schema validation:
+  - Automatic category detection (`Electricity Bill Complaint`, `Bank Complaint`, `Hostel / College Application`)
+  - One-question-at-a-time information gathering
+  - Mid-conversation corrections and category switching
+  - Skipped fields remain visibly blank (never fabricated)
+  - Explicit read-back and user confirmation gate before letter generation
+- **Letter Preview, Editing & PDF Export**: Editable fields, direct letter editing, regeneration, print view, and client-side A4 PDF generation via `jsPDF`.
+- **Cost & Quota Protection**:
+  - Allowlist-enforced Groq free-tier models only (`openai/gpt-oss-120b`, `openai/gpt-oss-20b`, `qwen/qwen3.8-27b`, `openai/gpt-oss-safeguard-20b`).
+  - Zero automatic LLM retries; stops on `429` quota/rate errors and surfaces clear retry or text-fallback options.
+- **Privacy & Safety**: No persistent storage of audio or transcripts; never requests Aadhaar, OTP, PIN, passwords, or full bank account numbers.
+
+## External API Dependencies & Free-Tier Limits
+
+| Provider | Endpoint / SDK | Model | Free-Tier Limits & Fallbacks |
+| :--- | :--- | :--- | :--- |
+| **Groq** | `groq-sdk` (Chat Completions, JSON mode) | `openai/gpt-oss-120b` (default) | Free Plan: ~10 RPM, 100 RPD, 8,000 TPM, 200,000 TPD. On `429` or failure, stops and shows a Retry option. |
+| **Sarvam AI (STT)** | `POST https://api.sarvam.ai/speech-to-text` | `saaras:v4` (`codemix`) | Uses free signup credits. If exhausted/unavailable, falls back to text input. |
+| **Sarvam AI (TTS)** | `POST https://api.sarvam.ai/text-to-speech` | `bulbul:v4-flash` | Uses free signup credits. If exhausted/unavailable, ARZI displays responses as text. |
+
+## Setup & Running Locally
+
+1. **Install dependencies**:
+   ```bash
+   npm install
+   ```
+
+2. **Configure environment variables**:
+   Copy `.env.example` to `.env.local` and add your free-tier keys:
+   - `SARVAM_API_KEY`: Your Sarvam AI subscription key
+   - `GROQ_API_KEY`: Your Groq API key
+
+3. **Run the development server**:
+   ```bash
+   npm run dev
+   ```
+   Open [http://localhost:3000](http://localhost:3000).
+
+## Testing
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm test
+npx tsc --noEmit
+npm run build
 ```
-
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
